@@ -137,55 +137,6 @@ this environment. Please run `pytest` yourself after `pip install`-ing the
 requirements to get a green build in your own environment; that's exactly
 what `tests/test_models_build.py` and `--smoke-test` are for.
 
-## Bugs fixed vs. the original notebook
-
-The original notebook could not run top-to-bottom as written. Fixed here:
-
-1. **`create_cnn_gru` / `create_dcnn_gru`**: several
-   `model.add(TimeDistributed(Conv2D(...))` calls were missing a closing
-   parenthesis (`SyntaxError`), and `BatchNormalization`/`GRU` were used
-   without being imported in that cell (`NameError`).
-2. **`create_dcnn_gru`**: was missing a `TimeDistributed(Flatten())` before
-   the `GRU` layer, so a 5D feature map was fed straight into a layer that
-   requires 3D input. Added.
-3. **VGG16 transfer-learning models**: `base_model_vgg` was built for
-   single 4D images (`input_shape=(180,180,3)`) but was applied directly
-   (not wrapped in `TimeDistributed`) to 5D `(batch, sequence, H, W, 3)`
-   clip tensors. Fixed by wrapping the whole backbone in `TimeDistributed`
-   so it runs per-frame, which is also what turns this into the "CNN
-   feature extractor + RNN" architecture the README describes.
-4. **Loss/label mismatch**: `CNN_GRU`/`DCNN_GRU` were compiled with
-   `sparse_categorical_crossentropy` but trained against one-hot encoded
-   labels. Standardized on `categorical_crossentropy` for every model,
-   matching the one-hot labels the data pipeline actually produces.
-5. **Broken metric bookkeeping**: several cells did
-   `eval_loss, eval_acc = model_training_history` — unpacking the `History`
-   object returned by `.fit()` (not a 2-tuple) instead of the tuple
-   returned by `.evaluate()`. Fixed in the shared `train_model()` function.
-6. **`dt.datetime.now()`** was called in cells that only ever did
-   `import datetime` (not `import datetime as dt`), raising `NameError`.
-7. **`predict_on_video`** referenced `original_video_width` /
-   `original_video_height` without ever reading them from the video.
-8. **`predict_single_action`** had a typo, `cv2.CAP_POS_FRAMES` (should be
-   `cv2.CAP_PROP_POS_FRAMES`), appended to an undefined `frame_list`
-   (only `frames_list` existed), and computed `cv2.resized_frame / 255`
-   instead of `resized_frame / 255`.
-9. **`app.py`**: called `load_model("")` with an empty path (guaranteed
-   crash), used hard-coded Windows paths
-   (`C:/Users/HP/Desktop/cricket_shots/`), and the ffmpeg re-encode step
-   used `subprocess.call([...], shell=True)` with a list of args, which
-   doesn't do what it looks like it does on most platforms. Replaced with a
-   sidebar model-path input, a cross-platform temp directory, and a
-   guarded, correct `subprocess.run([...])` call.
-10. **YouTube test-clip downloader**: replaced `pafy` + the long-deprecated
-    `youtube-dl` (both routinely break against current YouTube) with
-    `yt-dlp`, and made it an optional dependency only imported when
-    actually used.
-11. The sketched-out "3D CNN" cell in the notebook was never completed
-    (`Conv3D()` with no arguments, written inside a markdown cell so it
-    never even executed) and isn't one of the six models the README
-    describes, so it was intentionally left out rather than guessed at.
-
 ## Known limitations / things to double check in your environment
 
 - VGG16 models download ImageNet weights on first use, which needs
