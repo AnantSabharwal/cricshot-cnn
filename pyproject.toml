@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cricket-shot-classification"
+version = "0.1.0"
+description = "Cricket batting shot classification using CNN-GRU, DCNN-GRU, VGG16 transfer learning, LRCN and ConvLSTM models."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Anant Sabharwal" }]
+dependencies = [
+    "tensorflow>=2.13",
+    "opencv-python>=4.7",
+    "numpy>=1.23",
+    "pandas>=1.5",
+    "scikit-learn>=1.2",
+    "matplotlib>=3.6",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.28", "ffmpeg-python"]
+youtube = ["yt-dlp"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+cricket-shots = "cricket_shots.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

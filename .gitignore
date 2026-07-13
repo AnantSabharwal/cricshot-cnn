@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Data & trained models are large / not redistributable
+data/
+artifacts/
+*.h5
+*.mp4
+*.avi
+
+.ipynb_checkpoints/
